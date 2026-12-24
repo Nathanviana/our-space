@@ -2,6 +2,7 @@ import { exigirSessao } from "@/lib/auth";
 import { resumoDoEspaco } from "@/lib/dados/resumo";
 import { sair } from "../login/actions";
 import { Contador } from "./contador";
+import { ConviteNatal } from "./convite-natal";
 import { ConvitePasskey } from "./convite-passkey";
 import { ResumoEspaco } from "./resumo";
 
@@ -20,6 +21,7 @@ export default async function Inicio() {
           </form>
         }
       />
+      <ConviteNatal />
       <ConvitePasskey />
       <ResumoEspaco resumo={resumo} />
     </>

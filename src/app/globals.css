@@ -1219,3 +1219,26 @@ a.detalhe:hover { background: rgba(255,255,255,0.5); }
 .mural-vazio { padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .mural-vazio p { margin: 0; color: var(--texto-suave); }
 @media (prefers-reduced-motion: reduce) { .cartao-mural { animation: none; rotate: 0deg !important; } }
+
+/* Convite da retrospectiva de Natal na Início */
+.convite-natal {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 16px 18px; min-height: 76px;
+  border-radius: var(--raio); color: #fff8ec; text-decoration: none;
+  background:
+    radial-gradient(18rem 10rem at 100% 120%, rgba(226, 169, 72, 0.45), transparent 70%),
+    linear-gradient(135deg, #10213a, #1d3a2e);
+  box-shadow: 0 12px 30px rgba(16, 33, 58, 0.25);
+}
+.convite-natal::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+  background-image: radial-gradient(circle, #fff 1px, transparent 1.4px), radial-gradient(circle, #fff 0.8px, transparent 1.2px);
+  background-size: 38px 38px, 23px 23px; background-position: 0 0, 11px 7px;
+  animation: conviteNeve 9s linear infinite;
+}
+.convite-natal-arvore { font-size: 34px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(244, 213, 141, 0.5)); }
+.convite-natal-texto { position: relative; display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.convite-natal-texto small { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #f4d58d; }
+.convite-natal-texto strong { font-family: var(--fonte-serifa), Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.1; }
+.convite-natal-seta { position: relative; flex-shrink: 0; opacity: 0.8; }
+@keyframes conviteNeve { to { background-position: 0 38px, 11px 30px; } }
+@media (prefers-reduced-motion: reduce) { .convite-natal::before { animation: none; } }
