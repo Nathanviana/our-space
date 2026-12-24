@@ -108,9 +108,9 @@ export function Retrospectiva({ memorias, numeros, nome }: { memorias: MemoriaNa
   useEffect(() => {
     for (const c of cenas.slice(indice + 1, indice + 3)) {
       if (c.tipo !== "memoria") continue;
-      c.memoria.fotos.forEach((f, i) => {
+      c.memoria.fotos.forEach((f) => {
         const img = new Image();
-        img.src = i === 0 ? f.url : f.mini;
+        img.src = f.url;
       });
     }
   }, [cenas, indice]);
@@ -324,33 +324,61 @@ function Numeros({ numeros }: { numeros: NumerosNatal }) {
   );
 }
 
-const GIROS = [-4, 6, -9, 3];
+// Onde cada polaroide fica na pilha: 0 é a da frente; as de trás aparecem de lado, inclinadas
+const PILHA = [
+  { x: 0, y: 0, r: -3, s: 1 },
+  { x: -12, y: -3, r: -10, s: 0.9 },
+  { x: 12, y: 2, r: 9, s: 0.88 },
+  { x: 0, y: -7, r: 3, s: 0.84 },
+];
+const TROCA_FOTO_MS = 2800;
 
 function CenaMemoria({ memoria, ativo }: { memoria: MemoriaNatal; ativo: boolean }) {
-  const [principal, ...outras] = memoria.fotos;
+  const fotos = memoria.fotos;
+  const n = fotos.length;
+  const [frente, setFrente] = useState(0);
+  const [trocas, setTrocas] = useState(0);
+
+  // A foto da frente vai para o fim da pilha e a próxima aparece inteira
+  useEffect(() => {
+    if (!ativo || n < 2) return;
+    const t = setTimeout(() => {
+      setFrente((f) => (f + 1) % n);
+      setTrocas((x) => x + 1);
+    }, TROCA_FOTO_MS);
+    return () => clearTimeout(t);
+  }, [ativo, n, frente]);
+
   return (
-    <article className={`memoria ${principal ? "" : "sem-foto"} ${ativo ? "" : "parada"}`}>
+    <article className={`memoria ${n ? "" : "sem-foto"} ${ativo ? "" : "parada"}`}>
       <div className="polaroides">
-        {principal ? (
-          <>
-            {outras.map((f, i) => (
-              <figure
-                key={f.mini}
-                className={`polaroide menor p${i + 1}`}
-                style={{ "--giro": `${GIROS[i + 1]}deg`, animationDelay: `${1100 + i * 900}ms` } as React.CSSProperties}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f.mini} alt="" decoding="async" />
-              </figure>
-            ))}
-            <figure className="polaroide principal" style={{ "--giro": `${GIROS[0]}deg` } as React.CSSProperties}>
-              <span className="polaroide-foto">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={principal.url} alt={memoria.titulo} decoding="async" />
+        {n ? (
+          <div className="pilha">
+            {fotos.map((f, i) => {
+              const pos = (i - frente + n) % n;
+              const p = PILHA[pos];
+              const saindo = trocas > 0 && n > 1 && pos === n - 1;
+              return (
+                <figure
+                  key={f.url}
+                  className={`polaroide ${pos === 0 ? "frente" : ""} ${saindo ? "saindo" : ""}`}
+                  aria-hidden={pos !== 0}
+                  style={{ "--x": `${p.x}%`, "--y": `${p.y}%`, "--r": `${p.r}deg`, "--s": p.s, zIndex: n - pos } as React.CSSProperties}
+                >
+                  <span className="polaroide-foto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img key={pos === 0 ? `f${trocas}` : "atras"} src={f.url} alt={pos === 0 ? memoria.titulo : ""} decoding="async" />
+                  </span>
+                  <figcaption>{memoria.lugar ?? formatarData(memoria.data)}</figcaption>
+                </figure>
+              );
+            })}
+            {n > 1 && (
+              <span className="pilha-contador" aria-hidden>
+                {frente + 1}/{n}
               </span>
-              <figcaption>{memoria.lugar ?? formatarData(memoria.data)}</figcaption>
-            </figure>
-          </>
+            )}
+          </div>
         ) : (
           <div className="bola-grande" aria-hidden>
             <span className="bola-grande-fio" />

@@ -108,9 +108,10 @@ export function duracaoDaCena(cena: Cena): number | null {
     case "destaques":
       return 4000 + cena.itens.length * 1200;
     case "memoria": {
-      const extras = Math.max(0, Math.min(cena.memoria.fotos.length, 4) - 1);
+      // Cada foto passa uns 2,8 s na frente da pilha
+      const fotos = Math.min(cena.memoria.fotos.length, 4);
       const texto = (cena.memoria.frase?.length ?? 0) > 80 ? 1500 : 0;
-      return 6500 + extras * 900 + texto;
+      return Math.max(6500, 2800 * fotos + 1800) + texto;
     }
   }
 }
